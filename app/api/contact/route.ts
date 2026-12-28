@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request: Request) {
   try {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Email service is not configured." },
+        { status: 503 }
+      );
+    }
+
+    const resend = new Resend(apiKey);
     const body = await request.json();
     const { name, email, subject, message } = body;
 
@@ -19,7 +26,7 @@ export async function POST(request: Request) {
     // Email to Portfolio Owner
     const { data, error } = await resend.emails.send({
       from: "Portfolio <onboarding@resend.dev>", // Once you add a domain, change this to "Portfolio <hello@yourdomain.com>"
-      to: process.env.CONTACT_EMAIL || "muhammadtayyab3753@gmail.com",
+      to: process.env.CONTACT_EMAIL || "t3753265@gmail.com",
       replyTo: email,
       subject: `New Lead: ${subject || "Portfolio Contact"}`,
       html: `

@@ -2,16 +2,23 @@
 
 import { useState } from "react";
 import { profileData } from "@/lib/data";
-import { FaGithub, FaExternalLinkAlt, FaStar } from "react-icons/fa";
+import {
+  FaGithub,
+  FaExternalLinkAlt,
+  FaFolderOpen,
+  FaStar,
+} from "react-icons/fa";
 import Image from "next/image";
 
 type FilterType = "all" | "ai" | "web";
 
 export default function ProjectsSection() {
-  const [filter, setFilter] = useState<FilterType>("all");
+  const [filter, setFilter] = useState<FilterType | null>(null);
 
   const filteredProjects =
-    filter === "all"
+    filter === null
+      ? []
+      : filter === "all"
       ? profileData.projects
       : filter === "ai"
       ? profileData.projects.filter((p) => p.featured)
@@ -32,15 +39,7 @@ export default function ProjectsSection() {
         </div>
 
         {/* Filter Buttons */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "10px",
-            marginBottom: "32px",
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="project-filter">
           {(
             [
               { key: "all", label: "All Projects" },
@@ -75,6 +74,18 @@ export default function ProjectsSection() {
           ))}
         </div>
 
+        {filter === null ? (
+          <div className="project-empty" role="status">
+            <span className="project-empty-icon">
+              <FaFolderOpen />
+            </span>
+            <h3>Select a project category</h3>
+            <p>
+              Choose All Projects, AI / ML, or Web Dev to display the
+              corresponding work.
+            </p>
+          </div>
+        ) : (
         <div className="projects-grid">
           {filteredProjects.map((project, index) => (
             <div
@@ -108,7 +119,7 @@ export default function ProjectsSection() {
                   >
                     {`0${index + 1}`}
                   </div>
-                )}
+                  )}
 
                 {/* Featured Badge */}
                 {project.featured && (
@@ -256,6 +267,7 @@ export default function ProjectsSection() {
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

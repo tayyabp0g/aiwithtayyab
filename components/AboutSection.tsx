@@ -13,7 +13,7 @@ export default function AboutSection() {
         {/* Image Side */}
         <div className="about-image-side animate-slide-left">
           <div className="about-image-frame">
-            <img src="/images/about-pic.jpg" alt={profileData.name} />
+            <img src="/images/Pic.jpeg" alt={profileData.name} />
           </div>
           <div className="about-experience-badge">
             <div className="number">{profileData.yearsOfExperience}+</div>

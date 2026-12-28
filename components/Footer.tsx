@@ -7,8 +7,10 @@ const footerLinks = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
+  { label: "IT Support", href: "#it-support" },
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
+  { label: "Certificates", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -20,13 +22,16 @@ export default function Footer() {
           {/* Brand */}
           <div className="footer-brand">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.jpg?v=2"
               alt={profileData.name}
               style={{
                 width: 40,
                 height: 40,
                 borderRadius: "50%",
                 border: "2px solid rgba(0,212,255,0.3)",
+                objectFit: "cover",
+                objectPosition: "center 56%",
+                flexShrink: 0,
               }}
             />
             <span className="footer-brand-text">{profileData.name}</span>

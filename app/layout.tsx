@@ -33,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/logo.jpg" />
+        <link rel="icon" href="/images/logo.jpg?v=2" />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

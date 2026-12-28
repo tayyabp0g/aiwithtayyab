@@ -71,7 +71,7 @@ export default function ChatAgent() {
           {/* Header */}
           <div className="chat-header">
             <img
-              src="/images/logo.jpg"
+              src="/images/Pic.jpeg"
               alt="AI Assistant"
               className="chat-header-avatar"
             />

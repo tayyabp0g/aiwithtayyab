@@ -17,10 +17,10 @@ A fully functional "TikTok/Reels" style vertical video player integrated directl
 - **Player Mechanics:** Uses the `IntersectionObserver` API combined with YouTube's `postMessage` protocol to programmatically trigger autoplay and pause based on the viewport—replicating native mobile behavior perfectly.
 - **Tech Stack:** Next.js API Routes, Google Cloud Console, IntersectionObserver API, CSS Scroll Snapping.
 
-### 3. Serverless SMTP Contact Form
+### 3. Serverless Resend Contact Form
 A secure, real-time messaging system allowing visitors to contact me directly from the web interface.
-- **Under the Hood:** Built a secure POST endpoint (`/api/contact`) utilizing **Nodemailer**. It authenticates with Google's SMTP servers via App Passwords. Security measures are in place to ensure environment variables (`SMTP_EMAIL`, `SMTP_PASSWORD`) are executed server-side, protecting sensitive credentials from the client payload.
-- **Tech Stack:** Nodemailer, Next.js API Routes (Backend), React Controlled Components (Frontend).
+- **Under the Hood:** Built a secure POST endpoint (`/api/contact`) utilizing **Resend**. The API key is read only on the server, and the recipient is configured through `CONTACT_EMAIL`.
+- **Tech Stack:** Resend, Next.js API Routes (Backend), React Controlled Components (Frontend).
 
 ### 4. Modern UI & Animations
 The entire frontend is built with performance and aesthetics in mind.
@@ -33,7 +33,7 @@ The entire frontend is built with performance and aesthetics in mind.
 
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript
 - **Backend/APIs:** Next.js Serverless Functions (`route.ts`)
-- **External Integrations:** YouTube Data API v3, Google SMTP (Nodemailer)
+- **External Integrations:** YouTube Data API v3, Resend
 - **Styling:** Custom CSS, Lucide / React-Icons
 - **Deployment:** Ready for Vercel Serverless Deployment
 
@@ -57,9 +57,9 @@ npm install
 **3. Configure Environment Variables:**
 Create a `.env.local` file in the root directory and add your secure keys:
 ```env
-# Google SMTP Credentials for Nodemailer
-SMTP_EMAIL=your_gmail_address
-SMTP_PASSWORD=your_16_digit_app_password
+# Resend Email Service
+RESEND_API_KEY=re_your_api_key_here
+CONTACT_EMAIL=t3753265@gmail.com
 
 # YouTube API for the Reels Engine
 YOUTUBE_API_KEY=your_google_cloud_api_key

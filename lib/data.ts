@@ -5,8 +5,8 @@ export const profileData = {
   name: "Muhammad Tayyab",
   firstName: "Muhammad",
   lastName: "Tayyab",
-  title: "Full Stack Developer & AI/ML Engineer",
-  subtitle: "BSCS Graduate | AI/ML Engineer | Full Stack Developer",
+  title: "IT Support Specialist | AI/ML Engineer | Full Stack Developer",
+  subtitle: "IT Support Specialist | AI/ML Engineer | Full Stack Developer",
   email: "muhammadtayyab3753@gmail.com",
   phone: "0328-8784687",
   location: "Sargodha, Pakistan",
@@ -16,10 +16,12 @@ export const profileData = {
   university: "University of Sargodha",
   degree: "BS in Computer Science (Graduated 2026)",
   educationDuration: "09/2022 – 06/2026",
-  bio: `Results-driven Computer Science graduate specializing in AI-powered Full Stack Development. Proficient in React.js, Next.js, Node.js, and Python, with hands-on experience in Machine Learning, Deep Learning (CNN, LSTM), and Computer Vision. Passionate about building intelligent, production-ready web applications that solve real-world problems through the power of Artificial Intelligence.`,
-  shortBio: `Full Stack Web Developer & AI/ML Engineer experienced in React.js, Next.js, Node.js, Python, and Machine Learning. Delivering production-ready, AI-powered web solutions.`,
+  bio: `Computer Science graduate and IT Support Specialist at Shalimar Group of Companies, keeping systems, networks, and users up and running. My work covers hardware and software troubleshooting, LAN/Wi-Fi, router and switch configuration, server management, data backup, and device installation, including biometric attendance devices and CCTV systems. I also build AI-powered web applications, taking models all the way to working products with Python, Machine Learning, Deep Learning, LangChain, RAG, FastAPI, Flask, React, and Next.js.`,
+  shortBio: `IT Support Specialist, Network & Systems Administrator, and AI/ML Engineer delivering reliable infrastructure support and production-ready AI-powered applications.`,
   heroRoles: [
     "AI/ML Engineer",
+    "IT Support Specialist",
+    "Network & Systems Administrator",
     "Full Stack Developer",
     "Machine Learning Enthusiast",
     "React & Next.js Developer",
@@ -30,6 +32,14 @@ export const profileData = {
   technologiesUsed: 15,
 
   experience: [
+    {
+      title: "IT Support Specialist",
+      company: "Shalimar Group of Companies",
+      duration: "06/2026 – Present",
+      description:
+        "Providing hardware and software troubleshooting, LAN/Wi-Fi support, router and switch configuration, server management, data backup, system installation, biometric attendance device support, and CCTV system maintenance.",
+      type: "work",
+    },
     {
       title: "Search Engine Optimization",
       company: "Rank Divine Toheed Mall Sargodha",
@@ -140,6 +150,26 @@ export const profileData = {
       live: "",
       image: "/images/projects/srs-generator.png",
       featured: true,
+    },
+    {
+      title: "NexaPatchAI",
+      description:
+        "An AI-focused project repository exploring intelligent software workflows and modern AI application development.",
+      tags: ["AI", "Python", "Machine Learning", "GitHub"],
+      github: "https://github.com/tayyabp0g/NexaPatchAI",
+      live: "https://nexa-ct.tail3552d0.ts.net/dashboard",
+      image: "/images/projects/nexapatch.png",
+      featured: true,
+    },
+    {
+      title: "C Panel Project",
+      description:
+        "A web control-panel project built to explore dashboard workflows, administration, and structured application management.",
+      tags: ["Web Development", "Dashboard", "Control Panel"],
+      github: "https://github.com/tayyabp0g/C_Pannel_Project",
+      live: "https://c-pannel-project.vercel.app/dashboard",
+      image: "/images/projects/c-panel.png",
+      featured: false,
     },
     {
       title: "Deepfake Detection System",

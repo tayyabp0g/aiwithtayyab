@@ -7,8 +7,10 @@ const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
+  { label: "IT Support", href: "#it-support" },
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
+  { label: "Certificates", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -59,7 +61,7 @@ export default function Navbar() {
           }}
         >
           <img
-            src="/images/logo.jpg"
+            src="/images/logo.jpg?v=2"
             alt={profileData.name}
             className="nav-logo-img"
           />
