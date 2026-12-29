@@ -124,7 +124,7 @@ html {
   transition: transform 0.12s linear;
 }
 
-main > :not(.immersive-cursor-light):not(.immersive-ambient-grid):not(.chat-toggle):not(.chat-window) {
+main > :not(.immersive-cursor-light):not(.immersive-ambient-grid):not(.navbar):not(.chat-toggle):not(.chat-window) {
   position: relative;
   z-index: 1;
 }
