@@ -32,11 +32,6 @@ export default function ImmersiveEffects() {
         { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
       );
 
-      const handlePointerMove = (event: PointerEvent) => {
-        root.style.setProperty("--pointer-x", `${event.clientX}px`);
-        root.style.setProperty("--pointer-y", `${event.clientY}px`);
-      };
-
       let scrollFrame = 0;
       const handleScroll = () => {
         if (scrollFrame) return;
@@ -134,15 +129,11 @@ export default function ImmersiveEffects() {
         attributeFilter: ["class"],
       });
 
-      window.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
       window.addEventListener("scroll", handleScroll, { passive: true });
 
       return () => {
         revealObserver.disconnect();
         mutationObserver.disconnect();
-        window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("scroll", handleScroll);
         if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
         tiltElements.forEach((element) => {
@@ -156,9 +147,6 @@ export default function ImmersiveEffects() {
   }, []);
 
   return (
-    <>
-      <div className="immersive-cursor-light" aria-hidden="true" />
-      <div className="immersive-ambient-grid" aria-hidden="true" />
-    </>
+    <div className="immersive-ambient-grid" aria-hidden="true" />
   );
 }

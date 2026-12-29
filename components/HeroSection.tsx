@@ -67,10 +67,6 @@ export default function HeroSection() {
 
   return (
     <section id="home" className="hero">
-      {/* Background Glows */}
-      <div className="hero-bg-glow hero-bg-glow-1" />
-      <div className="hero-bg-glow hero-bg-glow-2" />
-
       <div className="container">
         {/* Left Content */}
         <div className="hero-content animate-slide-left">

@@ -138,7 +138,6 @@ export default function CertificatesSection() {
               className="certificate-card"
               style={{ animationDelay: `${Math.min(index * 0.035, 0.35)}s` }}
             >
-              <div className="certificate-card-glow" aria-hidden="true" />
               <div className="certificate-card-top">
                 <span className="certificate-card-icon">
                   <FaCertificate />

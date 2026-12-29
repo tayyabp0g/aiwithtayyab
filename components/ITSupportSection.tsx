@@ -52,9 +52,6 @@ const supportServices = [
 export default function ITSupportSection() {
   return (
     <section id="it-support" className="section it-support">
-      <div className="it-support-orb it-support-orb-one" aria-hidden="true" />
-      <div className="it-support-orb it-support-orb-two" aria-hidden="true" />
-
       <div className="container">
         <div className="it-support-heading">
           <span className="section-label">IT Support & Infrastructure</span>
