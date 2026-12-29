@@ -68,7 +68,10 @@ export default function Navbar() {
           <span className="nav-logo-text">Tayyab</span>
         </a>
 
-        <div className={`nav-links ${menuOpen ? "open" : ""}`}>
+        <div
+          id="primary-navigation"
+          className={`nav-links ${menuOpen ? "open" : ""}`}
+        >
           {navItems.map((item) => (
             <a
               key={item.href}
@@ -91,14 +94,18 @@ export default function Navbar() {
           </a>
         </div>
 
-        <div
+        <button
+          type="button"
           className={`nav-hamburger ${menuOpen ? "open" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
         >
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
       </div>
     </nav>
   );
