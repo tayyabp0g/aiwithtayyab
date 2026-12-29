@@ -10,10 +10,12 @@ import EntertainmentSection from "@/components/EntertainmentSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import ChatAgent from "@/components/ChatAgent";
+import ImmersiveEffects from "@/components/ImmersiveEffects";
 
 export default function Home() {
   return (
     <main style={{ position: "relative" }}>
+      <ImmersiveEffects />
       <Navbar />
       <HeroSection />
       <AboutSection />
