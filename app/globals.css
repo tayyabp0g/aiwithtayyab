@@ -600,6 +600,19 @@ button {
   box-shadow: var(--shadow-lg);
 }
 
+.cv-download-menu-right .cv-download-menu-options {
+  top: 0;
+  right: auto;
+  left: calc(100% + 10px);
+}
+
+.cv-download-menu-above .cv-download-menu-options {
+  top: auto;
+  bottom: calc(100% + 10px);
+  right: auto;
+  left: 0;
+}
+
 .cv-download-menu-options a {
   padding: 12px 14px;
   color: var(--text-primary);
@@ -686,6 +699,11 @@ button {
     min-width: 0;
     width: 100%;
     margin-top: 8px;
+  }
+  .hero-buttons .cv-download-menu-right .cv-download-menu-options {
+    top: calc(100% + 10px);
+    right: 0;
+    left: auto;
   }
   .nav-cta { margin-left: 0; text-align: center; width: 100%; display: flex; }
 }
@@ -2650,6 +2668,41 @@ button {
   text-align: center;
 }
 
+#entertainment .heading-secondary {
+  max-width: 640px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.youtube-channel-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 11px 20px;
+  border: 1px solid rgba(255, 0, 51, 0.45);
+  border-radius: var(--radius-full);
+  background: rgba(255, 0, 51, 0.12);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.youtube-channel-link svg {
+  color: #ff0033;
+  font-size: 1.2rem;
+}
+
+.youtube-channel-link:hover,
+.youtube-channel-link:focus-visible {
+  background: rgba(255, 0, 51, 0.22);
+  transform: translateY(-2px);
+  outline: 2px solid rgba(255, 0, 51, 0.5);
+  outline-offset: 3px;
+}
+
 #entertainment .reels-container-wrapper {
   margin: 0;
 }
@@ -2663,9 +2716,9 @@ button {
 }
 
 .reels-container {
-  width: 100%;
+  width: min(100%, 420px, calc(85vh * 9 / 16));
   max-width: 420px;
-  height: 750px;
+  height: auto;
   max-height: 85vh;
   aspect-ratio: 9 / 16;
   overflow-y: scroll;
@@ -2727,16 +2780,27 @@ button {
 
 .reel-info h3 {
   font-size: 1.1rem;
-  margin-bottom: 5px;
+  margin: 6px 0;
   font-weight: 700;
   color: #fff;
 }
 
 .reel-info p {
   font-size: 0.9rem;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   line-height: 1.4;
-  color: #eee;
+  color: #d1d5db;
+}
+
+.reel-category {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.42);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .reel-music {

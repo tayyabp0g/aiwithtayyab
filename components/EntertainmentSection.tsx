@@ -1,219 +1,370 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FaHeart, FaComment, FaShare, FaMusic } from "react-icons/fa";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaYoutube } from "react-icons/fa";
 
-// Sample video URLs (vertical). Replace these with your own if needed.
-const REELS_DATA = [
+type YouTubePlayer = {
+  destroy: () => void;
+  getIframe: () => HTMLIFrameElement;
+  pauseVideo: () => void;
+  playVideo: () => void;
+};
+
+type YouTubePlayerEvent = {
+  data: number;
+  target: YouTubePlayer;
+};
+
+type YouTubeIframeApi = {
+  PlayerState: { PLAYING: number };
+  Player: new (
+    element: HTMLElement,
+    options: {
+      videoId: string;
+      width: string;
+      height: string;
+      host: string;
+      playerVars: Record<string, string | number>;
+      events: {
+        onReady: (event: YouTubePlayerEvent) => void;
+        onStateChange: (event: YouTubePlayerEvent) => void;
+        onError: (event: { data: number }) => void;
+      };
+    },
+  ) => YouTubePlayer;
+};
+
+declare global {
+  interface Window {
+    YT?: YouTubeIframeApi;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let youtubeApiPromise: Promise<YouTubeIframeApi> | null = null;
+
+function loadYouTubeIframeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise<YouTubeIframeApi>((resolve, reject) => {
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src="https://www.youtube.com/iframe_api"]',
+    );
+    const previousCallback = window.onYouTubeIframeAPIReady;
+
+    window.onYouTubeIframeAPIReady = () => {
+      previousCallback?.();
+      if (window.YT?.Player) {
+        resolve(window.YT);
+      } else {
+        reject(new Error("YouTube's iframe API loaded without a player."));
+      }
+    };
+
+    if (!existingScript) {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = () => reject(new Error("Failed to load YouTube's iframe API."));
+      document.head.append(script);
+    }
+  });
+
+  return youtubeApiPromise;
+}
+
+const TECH_REELS = [
   {
-    id: 1,
-    url: "https://www.w3schools.com/html/mov_bbb.mp4",
-    title: "Coding late night 💻",
-    likes: "12K",
-    comments: "340",
+    id: "qqhIp0OaZWI",
+    title: "NVIDIA RTX Spark: Good and Bad Things",
+    creator: "Linus Tech Tips",
+    category: "NVIDIA · AI hardware",
   },
   {
-    id: 2,
-    url: "https://res.cloudinary.com/demo/video/upload/v1605699257/dog.mp4",
-    title: "AI Development 🤖",
-    likes: "8.5K",
-    comments: "120",
+    id: "_p331WEfEIs",
+    title: "Fastest GPU on the Planet",
+    creator: "Linus Tech Tips",
+    category: "Graphics · GPUs",
   },
   {
-    id: 3,
-    url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4",
-    title: "Server rooms & networking 🌐",
-    likes: "45K",
-    comments: "890",
+    id: "8KrRpYH5Wg8",
+    title: "Display Ports Explained",
+    creator: "Linus Tech Tips",
+    category: "PC hardware · Ports",
+  },
+  {
+    id: "DsvAYzKOfBU",
+    title: "How to Download Apps on Linux",
+    creator: "Linus Tech Tips",
+    category: "Linux · How-to",
+  },
+  {
+    id: "-022Lx7u4sw",
+    title: "How to Switch to Linux",
+    creator: "Linus Tech Tips",
+    category: "Linux · Getting started",
+  },
+  {
+    id: "uND_8Fsy4uo",
+    title: "Craziest Sleeper PC at Whale LAN",
+    creator: "Linus Tech Tips",
+    category: "PC builds",
+  },
+  {
+    id: "4Q296SM0yss",
+    title: "The Most Rugged Laptop!",
+    creator: "Linus Tech Tips",
+    category: "Laptops · Durability",
+  },
+  {
+    id: "CzMkJSoHn1U",
+    title: "Heavy Duty Drones",
+    creator: "Linus Tech Tips",
+    category: "Drones · Hardware",
+  },
+  {
+    id: "iZOF3Ys1PsU",
+    title: "Starforge PCs Are Cool But...",
+    creator: "Linus Tech Tips",
+    category: "PC builds",
+  },
+  {
+    id: "pZWJE5-M0T4",
+    title: "Every Samsung Fold in 60 Seconds",
+    creator: "Linus Tech Tips",
+    category: "Mobile tech",
+  },
+  {
+    id: "1OnMQNXozE8",
+    title: "How to Start 3D Printing",
+    creator: "Linus Tech Tips",
+    category: "3D printing",
+  },
+  {
+    id: "rBmcemHrqB4",
+    title: "USB Colors Actually Matter!",
+    creator: "Linus Tech Tips",
+    category: "USB · Hardware",
+  },
+  {
+    id: "n5wuk8Uci_4",
+    title: "This Mouse is WEIRD",
+    creator: "Linus Tech Tips",
+    category: "Peripherals",
+  },
+  {
+    id: "zH9bqwNShiM",
+    title: "What's the Worst Tech Linus Still Uses?",
+    creator: "Linus Tech Tips",
+    category: "Tech tips",
   },
 ];
 
-function Reel({ data }: { data: typeof REELS_DATA[0] }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+function YouTubeReel({
+  reel,
+  root,
+  onPlayerReady,
+  onPlaybackStart,
+  onPlayerDisposed,
+}: {
+  reel: (typeof TECH_REELS)[number];
+  root: HTMLDivElement | null;
+  onPlayerReady: (id: string, player: YouTubePlayer) => void;
+  onPlaybackStart: () => void;
+  onPlayerDisposed: (id: string, player: YouTubePlayer) => void;
+}) {
+  const reelElementRef = useRef<HTMLElement>(null);
+  const playerElementRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
+    const reelElement = reelElementRef.current;
+    if (!root || !reelElement) return;
+
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            videoRef.current?.play().catch(() => { });
-            setIsPlaying(true);
-          } else {
-            videoRef.current?.pause();
-            setIsPlaying(false);
-          }
-        });
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
       },
-      { threshold: 0.5 }
+      { root, rootMargin: "100% 0px" },
     );
 
-    if (videoRef.current) {
-      observer.observe(videoRef.current);
-    }
-
+    observer.observe(reelElement);
     return () => observer.disconnect();
-  }, []);
+  }, [root]);
 
-  const togglePlay = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        videoRef.current.play().catch(() => { });
-        setIsPlaying(true);
+  useEffect(() => {
+    if (!shouldLoad) return;
+
+    let player: YouTubePlayer | undefined;
+    let disposed = false;
+
+    loadYouTubeIframeApi()
+      .then((youtube) => {
+        const element = playerElementRef.current;
+        if (disposed || !element) return;
+
+        player = new youtube.Player(element, {
+          videoId: reel.id,
+          width: "100%",
+          height: "100%",
+          host: "https://www.youtube-nocookie.com",
+          playerVars: {
+            autoplay: 0,
+            controls: 1,
+            playsinline: 1,
+            rel: 0,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: ({ target }) => {
+              if (disposed) {
+                target.destroy();
+                return;
+              }
+              const iframe = target.getIframe();
+              iframe.className = "reel-video";
+              iframe.title = `${reel.title} — ${reel.creator}`;
+              iframe.loading = "lazy";
+              iframe.referrerPolicy = "strict-origin-when-cross-origin";
+              iframe.allow =
+                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+              iframe.allowFullscreen = true;
+              iframe.style.border = "0";
+              onPlayerReady(reel.id, target);
+            },
+            onStateChange: ({ data }) => {
+              if (data === youtube.PlayerState.PLAYING) onPlaybackStart();
+            },
+            onError: ({ data }) => {
+              console.error(`YouTube reel ${reel.id} failed with player error ${data}.`);
+            },
+          },
+        });
+      })
+      .catch((error: unknown) => {
+        console.error(`Unable to load YouTube reel ${reel.id}.`, error);
+      });
+
+    return () => {
+      disposed = true;
+      if (player) {
+        player.destroy();
+        onPlayerDisposed(reel.id, player);
       }
-    }
-  };
+    };
+  }, [onPlaybackStart, onPlayerDisposed, onPlayerReady, reel.id, shouldLoad]);
 
   return (
-    <div className="reel-item">
-      <video
-        ref={videoRef}
-        src={data.url}
+    <article ref={reelElementRef} className="reel-item" data-reel-id={reel.id}>
+      <div
+        ref={playerElementRef}
         className="reel-video"
-        loop
-        playsInline
-        muted // Muted to allow autoplay without user interaction initially
-        onClick={togglePlay}
+        aria-label={`${reel.title} — ${reel.creator}`}
       />
-
-      {/* Overlay UI */}
       <div className="reel-overlay">
         <div className="reel-info">
-          <h3>@tayyabp0g</h3>
-          <p>{data.title}</p>
-          <div className="reel-music">
-            <FaMusic className="music-icon" />
-            <div className="marquee-container">
-              <span className="marquee-text">Original Audio - Tayyab</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="reel-actions">
-          <button className="action-btn">
-            <FaHeart />
-            <span>{data.likes}</span>
-          </button>
-          <button className="action-btn">
-            <FaComment />
-            <span>{data.comments}</span>
-          </button>
-          <button className="action-btn">
-            <FaShare />
-            <span>Share</span>
-          </button>
+          <span className="reel-category">{reel.category}</span>
+          <h3>{reel.title}</h3>
+          <p>Video by {reel.creator}</p>
         </div>
       </div>
-    </div>
-  );
-}
-
-function YouTubeReel({ reel }: { reel: any }) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Auto-play when the reel is scrolled into view
-            iframeRef.current?.contentWindow?.postMessage(
-              '{"event":"command","func":"playVideo","args":""}',
-              '*'
-            );
-            setIsPlaying(true);
-          } else {
-            // Pause when scrolled out of view
-            iframeRef.current?.contentWindow?.postMessage(
-              '{"event":"command","func":"pauseVideo","args":""}',
-              '*'
-            );
-            setIsPlaying(false);
-          }
-        });
-      },
-      { threshold: 0.6 } // Trigger play/pause when mostly in/out of view
-    );
-
-    if (iframeRef.current) {
-      observer.observe(iframeRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className="reel-item" style={{ position: "relative" }}>
-      <iframe
-        ref={iframeRef}
-        src={`${reel.url}&enablejsapi=1`}
-        className="reel-video"
-        style={{ border: "none", width: "100%", height: "100%", pointerEvents: "auto" }}
-        allow="autoplay; encrypted-media"
-        allowFullScreen
-      ></iframe>
-      <div className="reel-overlay" style={{ pointerEvents: 'none' }}>
-        <div className="reel-info">
-          <h3>@tayyabp0g</h3>
-          <p>{reel.title}</p>
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }
 
 export default function EntertainmentSection() {
-  const [reels, setReels] = useState(REELS_DATA);
-  const [loading, setLoading] = useState(true);
+  const [reelsContainer, setReelsContainer] = useState<HTMLDivElement | null>(null);
+  const playersRef = useRef(new Map<string, YouTubePlayer>());
+  const hasStartedPlaybackRef = useRef(false);
+  const activeReelIdRef = useRef(TECH_REELS[0].id);
+  const [activeReelId, setActiveReelId] = useState(TECH_REELS[0].id);
+
+  const handlePlayerReady = useCallback((id: string, player: YouTubePlayer) => {
+    playersRef.current.set(id, player);
+    if (hasStartedPlaybackRef.current && activeReelIdRef.current === id) {
+      player.playVideo();
+    } else {
+      player.pauseVideo();
+    }
+  }, []);
+
+  const handlePlaybackStart = useCallback(() => {
+    hasStartedPlaybackRef.current = true;
+  }, []);
+
+  const handlePlayerDisposed = useCallback((id: string, player: YouTubePlayer) => {
+    if (playersRef.current.get(id) === player) playersRef.current.delete(id);
+  }, []);
 
   useEffect(() => {
-    async function fetchReels() {
-      try {
-        const res = await fetch("/api/reels");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.data && data.data.length > 0) {
-            setReels(data.data);
-            return;
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch reels:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
+    if (!reelsContainer) return;
 
-    fetchReels();
-  }, []);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const mostVisible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const id = mostVisible?.target.getAttribute("data-reel-id");
+        if (id && id !== activeReelIdRef.current) {
+          activeReelIdRef.current = id;
+          setActiveReelId(id);
+        }
+      },
+      { root: reelsContainer, threshold: 0.6 },
+    );
+
+    reelsContainer.querySelectorAll(".reel-item").forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [reelsContainer]);
+
+  useEffect(() => {
+    if (!hasStartedPlaybackRef.current) return;
+
+    playersRef.current.forEach((player) => player.pauseVideo());
+    playersRef.current.get(activeReelId)?.playVideo();
+  }, [activeReelId]);
 
   return (
     <section id="entertainment" className="section-padding">
       <div className="container">
         <div className="section-heading text-center">
-          <h2 className="heading-primary">Entertainment</h2>
-          <p className="heading-secondary">Reels are the reason I became an engineer, how can I ever forget them?</p>
+          <h2 className="heading-primary">Tech Reels</h2>
+          <p className="heading-secondary">
+            For watching reels, first subscribe to my YouTube channel. Then
+            enjoy this curated tech bundle from Linus Tech Tips while I build
+            my own Shorts library.
+          </p>
+          <a
+            className="youtube-channel-link"
+            href="https://www.youtube.com/@aicomputerhack?sub_confirmation=1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaYoutube aria-hidden="true" />
+            Subscribe to my YouTube channel
+          </a>
         </div>
 
         <div className="reels-container-wrapper">
-          <div className="reels-container">
-            {loading ? (
-              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%", color: "#fff" }}>
-                Loading Reels...
-              </div>
-            ) : (
-              reels.map((reel: any) => (
-                reel.isYouTube ? (
-                  <YouTubeReel key={reel.id} reel={reel} />
-                ) : (
-                  <Reel key={reel.id} data={reel} />
-                )
-              ))
-            )}
+          <div
+            ref={setReelsContainer}
+            className="reels-container"
+            aria-label="Curated technology videos"
+          >
+            {TECH_REELS.map((reel) => (
+              <YouTubeReel
+                key={reel.id}
+                reel={reel}
+                root={reelsContainer}
+                onPlayerReady={handlePlayerReady}
+                onPlaybackStart={handlePlaybackStart}
+                onPlayerDisposed={handlePlayerDisposed}
+              />
+            ))}
           </div>
         </div>
       </div>

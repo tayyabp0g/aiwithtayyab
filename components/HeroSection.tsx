@@ -86,7 +86,7 @@ export default function HeroSection() {
             <a href="#contact" className="btn-primary">
               <FaEnvelope /> Contact Me
             </a>
-            <CVDownloadMenu className="btn-outline">
+            <CVDownloadMenu className="btn-outline" placement="right">
               <FaDownload /> Download CV
             </CVDownloadMenu>
           </div>

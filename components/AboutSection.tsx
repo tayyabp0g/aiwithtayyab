@@ -77,7 +77,7 @@ export default function AboutSection() {
           </div>
 
           <div className="about-buttons">
-            <CVDownloadMenu className="btn-primary">
+            <CVDownloadMenu className="btn-primary" placement="above">
               <FaDownload /> Download CV
             </CVDownloadMenu>
             <a href="#contact" className="btn-outline">
