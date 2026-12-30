@@ -13,7 +13,7 @@ Built an intelligent, context-aware chatbot trained specifically on my personal 
 
 ### 2. YouTube Shorts Feed (Reels)
 A vertical video feed of recent technology Shorts from Linus Tech Tips.
-- **Under the Hood:** A Next.js API route reads the channel's public Shorts feed and refreshes its cached results every 15 minutes. No YouTube API key is required.
+- **Under the Hood:** A Next.js API route reads up to 48 Shorts from the channel's public feed and refreshes its cached results every 15 minutes. Each visit rotates the first reel so it does not repeat. No YouTube API key is required.
 - **Player Mechanics:** The YouTube IFrame Player API and `IntersectionObserver` keep the active reel playing while pausing the previous one. Nearby players load lazily to reduce mobile bandwidth.
 - **Fallback:** A saved set of Shorts remains visible if YouTube's public feed is temporarily unavailable.
 - **Tech Stack:** Next.js API Routes, YouTube IFrame Player API, IntersectionObserver API, CSS Scroll Snapping.

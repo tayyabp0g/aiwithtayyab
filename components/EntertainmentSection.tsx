@@ -43,6 +43,7 @@ declare global {
 
 let youtubeApiPromise: Promise<YouTubeIframeApi> | null = null;
 const REELS_REFRESH_MS = 15 * 60 * 1000;
+const LAST_FIRST_REEL_KEY = "portfolio:last-tech-reel";
 
 function loadYouTubeIframeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -98,6 +99,43 @@ function readReels(payload: unknown): TechReel[] {
       typeof reel.category === "string"
     );
   });
+}
+
+function readLastFirstReelId() {
+  try {
+    return window.localStorage.getItem(LAST_FIRST_REEL_KEY);
+  } catch (error: unknown) {
+    console.error("Unable to read the previously shown reel.", error);
+    return null;
+  }
+}
+
+function rememberFirstReel(id: string) {
+  try {
+    window.localStorage.setItem(LAST_FIRST_REEL_KEY, id);
+  } catch (error: unknown) {
+    console.error("Unable to save the previously shown reel.", error);
+  }
+}
+
+function rotateReels(reels: TechReel[], previousFirstId: string | null) {
+  if (reels.length < 2) return reels;
+
+  const previousIndex = reels.findIndex((reel) => reel.id === previousFirstId);
+  const firstIndex = previousIndex === -1 ? 0 : (previousIndex + 1) % reels.length;
+  return [...reels.slice(firstIndex), ...reels.slice(0, firstIndex)];
+}
+
+function mergeReels(current: TechReel[], latest: TechReel[]) {
+  const latestIds = new Set(latest.map((reel) => reel.id));
+  const currentIds = new Set<string>();
+  const retained = current.filter((reel) => {
+    if (!latestIds.has(reel.id)) return false;
+    currentIds.add(reel.id);
+    return true;
+  });
+
+  return [...retained, ...latest.filter((reel) => !currentIds.has(reel.id))];
 }
 
 const FALLBACK_REELS: TechReel[] = [
@@ -308,12 +346,15 @@ export default function EntertainmentSection() {
   const hasStartedPlaybackRef = useRef(false);
   const activeReelIdRef = useRef(FALLBACK_REELS[0].id);
   const [activeReelId, setActiveReelId] = useState(FALLBACK_REELS[0].id);
-  const [reels, setReels] = useState(FALLBACK_REELS);
+  const reelsRef = useRef<TechReel[]>([]);
+  const [reels, setReels] = useState<TechReel[]>([]);
+  const [feedLoading, setFeedLoading] = useState(true);
   const [feedUnavailable, setFeedUnavailable] = useState(false);
 
   useEffect(() => {
     let disposed = false;
     let isRefreshing = false;
+    let hasInitializedReels = false;
 
     const refreshReels = async () => {
       if (isRefreshing) return;
@@ -331,21 +372,30 @@ export default function EntertainmentSection() {
         }
 
         if (!disposed) {
-          setReels((current) => {
-            const unchanged =
-              current.length === latestReels.length &&
-              current.every(
-                (reel, index) =>
-                  reel.id === latestReels[index].id &&
-                  reel.title === latestReels[index].title,
-              );
-            return unchanged ? current : latestReels;
-          });
+          const orderedReels = hasInitializedReels
+            ? mergeReels(reelsRef.current, latestReels)
+            : rotateReels(latestReels, readLastFirstReelId());
+
+          if (!hasInitializedReels && orderedReels[0]) {
+            rememberFirstReel(orderedReels[0].id);
+          }
+          hasInitializedReels = true;
+          reelsRef.current = orderedReels;
+          setReels(orderedReels);
+          setFeedLoading(false);
           setFeedUnavailable(false);
         }
       } catch (error: unknown) {
         if (!disposed) {
           console.error("Unable to refresh the YouTube Shorts feed.", error);
+          if (!hasInitializedReels) {
+            const fallbackReels = rotateReels(FALLBACK_REELS, readLastFirstReelId());
+            hasInitializedReels = true;
+            reelsRef.current = fallbackReels;
+            setReels(fallbackReels);
+            if (fallbackReels[0]) rememberFirstReel(fallbackReels[0].id);
+          }
+          setFeedLoading(false);
           setFeedUnavailable(true);
         }
       } finally {
@@ -414,7 +464,8 @@ export default function EntertainmentSection() {
           <h2 className="heading-primary">Tech Reels</h2>
           <p className="heading-secondary">
             For watching reels, first subscribe to my YouTube channel. The
-            latest tech Shorts from Linus Tech Tips refresh here automatically.
+            latest tech Shorts from Linus Tech Tips refresh here automatically,
+            and the first reel changes on each visit.
           </p>
           <a
             className="youtube-channel-link"
@@ -438,6 +489,11 @@ export default function EntertainmentSection() {
             className="reels-container"
             aria-label="Latest technology Shorts"
           >
+            {feedLoading && (
+              <div className="reel-feed-loading" role="status">
+                Loading the latest tech Shorts...
+              </div>
+            )}
             {reels.map((reel) => (
               <YouTubeReel
                 key={reel.id}

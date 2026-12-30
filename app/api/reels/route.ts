@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 const REELS_REFRESH_SECONDS = 15 * 60;
 const SHORTS_PAGE_URL = "https://www.youtube.com/@LinusTechTips/shorts";
-const MAX_REELS = 14;
+const MAX_REELS = 48;
 
 type TechReel = {
   id: string;
