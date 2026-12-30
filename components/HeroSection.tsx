@@ -10,6 +10,7 @@ import {
 import { profileData } from "@/lib/data";
 import { FaDownload, FaEnvelope, FaReact, FaNodeJs, FaPython } from "react-icons/fa";
 import { SiNextdotjs, SiTypescript, SiPostgresql } from "react-icons/si";
+import CVDownloadMenu from "./CVDownloadMenu";
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -85,9 +86,9 @@ export default function HeroSection() {
             <a href="#contact" className="btn-primary">
               <FaEnvelope /> Contact Me
             </a>
-            <a href="/api/download" className="btn-outline">
+            <CVDownloadMenu className="btn-outline">
               <FaDownload /> Download CV
-            </a>
+            </CVDownloadMenu>
           </div>
 
           <div className="hero-stats">

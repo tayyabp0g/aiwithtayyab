@@ -5,6 +5,7 @@ import {
   FaEnvelope, FaPhone, FaMapMarkerAlt, FaGraduationCap,
   FaDownload, FaBriefcase,
 } from "react-icons/fa";
+import CVDownloadMenu from "./CVDownloadMenu";
 
 export default function AboutSection() {
   return (
@@ -76,9 +77,9 @@ export default function AboutSection() {
           </div>
 
           <div className="about-buttons">
-            <a href="/api/download" className="btn-primary">
+            <CVDownloadMenu className="btn-primary">
               <FaDownload /> Download CV
-            </a>
+            </CVDownloadMenu>
             <a href="#contact" className="btn-outline">
               <FaEnvelope /> Let&apos;s Talk
             </a>

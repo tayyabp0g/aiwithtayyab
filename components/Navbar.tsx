@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { profileData } from "@/lib/data";
+import CVDownloadMenu from "./CVDownloadMenu";
 
 const navItems = [
   { label: "Home", href: "#home" },
@@ -85,13 +86,12 @@ export default function Navbar() {
               {item.label}
             </a>
           ))}
-          <a 
-            href="/api/download" 
+          <CVDownloadMenu
             className="nav-cta"
-            onClick={() => setMenuOpen(false)}
+            onDownload={() => setMenuOpen(false)}
           >
             Download CV
-          </a>
+          </CVDownloadMenu>
         </div>
 
         <button
