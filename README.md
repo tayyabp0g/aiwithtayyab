@@ -11,11 +11,12 @@ Built an intelligent, context-aware chatbot trained specifically on my personal 
 - **Under the Hood:** The agent uses an advanced pattern-matching engine (Regex word boundaries) combined with a highly optimized data retrieval system to instantly answer queries about my education, experience, and technical skills. 
 - **Tech Stack:** React State Management, Custom TypeScript Engine, Event-Driven UI.
 
-### 2. Infinite YouTube Shorts Engine (Reels)
-A fully functional "TikTok/Reels" style vertical video player integrated directly into the web application.
-- **Under the Hood:** Integrated the **YouTube Data API v3** via a custom Next.js Serverless API Route (`/api/reels`). It fetches a dynamic, randomized batch of 50 public tech/coding Shorts on every reload while bypassing standard caching (`cache: 'no-store'`).
-- **Player Mechanics:** Uses the `IntersectionObserver` API combined with YouTube's `postMessage` protocol to programmatically trigger autoplay and pause based on the viewport—replicating native mobile behavior perfectly.
-- **Tech Stack:** Next.js API Routes, Google Cloud Console, IntersectionObserver API, CSS Scroll Snapping.
+### 2. YouTube Shorts Feed (Reels)
+A vertical video feed of recent technology Shorts from Linus Tech Tips.
+- **Under the Hood:** A Next.js API route reads the channel's public Shorts feed and refreshes its cached results every 15 minutes. No YouTube API key is required.
+- **Player Mechanics:** The YouTube IFrame Player API and `IntersectionObserver` keep the active reel playing while pausing the previous one. Nearby players load lazily to reduce mobile bandwidth.
+- **Fallback:** A saved set of Shorts remains visible if YouTube's public feed is temporarily unavailable.
+- **Tech Stack:** Next.js API Routes, YouTube IFrame Player API, IntersectionObserver API, CSS Scroll Snapping.
 
 ### 3. Serverless Resend Contact Form
 A secure, real-time messaging system allowing visitors to contact me directly from the web interface.
@@ -33,7 +34,7 @@ The entire frontend is built with performance and aesthetics in mind.
 
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript
 - **Backend/APIs:** Next.js Serverless Functions (`route.ts`)
-- **External Integrations:** YouTube Data API v3, Resend
+- **External Integrations:** YouTube Shorts feed and IFrame Player API, Resend
 - **Styling:** Custom CSS, Lucide / React-Icons
 - **Deployment:** Ready for Vercel Serverless Deployment
 
@@ -60,9 +61,6 @@ Create a `.env.local` file in the root directory and add your secure keys:
 # Resend Email Service
 RESEND_API_KEY=re_your_api_key_here
 CONTACT_EMAIL=t3753265@gmail.com
-
-# YouTube API for the Reels Engine
-YOUTUBE_API_KEY=your_google_cloud_api_key
 ```
 
 **4. Start the server:**
@@ -70,4 +68,4 @@ YOUTUBE_API_KEY=your_google_cloud_api_key
 npm run dev
 ```
 
-Visit `http://localhost:3000` to interact with the AI agent, view the infinite shorts, and test the serverless email endpoint.
+Visit `http://localhost:3000` to interact with the AI agent, view the Shorts feed, and test the serverless email endpoint.

@@ -2703,6 +2703,13 @@ button {
   outline-offset: 3px;
 }
 
+.reel-feed-notice {
+  max-width: 640px;
+  margin: 12px auto 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 #entertainment .reels-container-wrapper {
   margin: 0;
 }

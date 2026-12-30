@@ -42,6 +42,7 @@ declare global {
 }
 
 let youtubeApiPromise: Promise<YouTubeIframeApi> | null = null;
+const REELS_REFRESH_MS = 15 * 60 * 1000;
 
 function loadYouTubeIframeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -74,7 +75,32 @@ function loadYouTubeIframeApi() {
   return youtubeApiPromise;
 }
 
-const TECH_REELS = [
+type TechReel = {
+  id: string;
+  title: string;
+  creator: string;
+  category: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readReels(payload: unknown): TechReel[] {
+  if (!isRecord(payload) || !Array.isArray(payload.data)) return [];
+
+  return payload.data.filter((reel): reel is TechReel => {
+    if (!isRecord(reel)) return false;
+    return (
+      typeof reel.id === "string" &&
+      typeof reel.title === "string" &&
+      typeof reel.creator === "string" &&
+      typeof reel.category === "string"
+    );
+  });
+}
+
+const FALLBACK_REELS: TechReel[] = [
   {
     id: "qqhIp0OaZWI",
     title: "NVIDIA RTX Spark: Good and Bad Things",
@@ -168,7 +194,7 @@ function YouTubeReel({
   onPlaybackStart,
   onPlayerDisposed,
 }: {
-  reel: (typeof TECH_REELS)[number];
+  reel: TechReel;
   root: HTMLDivElement | null;
   onPlayerReady: (id: string, player: YouTubePlayer) => void;
   onPlaybackStart: () => void;
@@ -280,8 +306,61 @@ export default function EntertainmentSection() {
   const [reelsContainer, setReelsContainer] = useState<HTMLDivElement | null>(null);
   const playersRef = useRef(new Map<string, YouTubePlayer>());
   const hasStartedPlaybackRef = useRef(false);
-  const activeReelIdRef = useRef(TECH_REELS[0].id);
-  const [activeReelId, setActiveReelId] = useState(TECH_REELS[0].id);
+  const activeReelIdRef = useRef(FALLBACK_REELS[0].id);
+  const [activeReelId, setActiveReelId] = useState(FALLBACK_REELS[0].id);
+  const [reels, setReels] = useState(FALLBACK_REELS);
+  const [feedUnavailable, setFeedUnavailable] = useState(false);
+
+  useEffect(() => {
+    let disposed = false;
+    let isRefreshing = false;
+
+    const refreshReels = async () => {
+      if (isRefreshing) return;
+      isRefreshing = true;
+
+      try {
+        const response = await fetch("/api/reels", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Reels feed returned HTTP ${response.status}.`);
+        }
+
+        const latestReels = readReels(await response.json());
+        if (latestReels.length === 0) {
+          throw new Error("The YouTube Shorts feed contained no usable reels.");
+        }
+
+        if (!disposed) {
+          setReels((current) => {
+            const unchanged =
+              current.length === latestReels.length &&
+              current.every(
+                (reel, index) =>
+                  reel.id === latestReels[index].id &&
+                  reel.title === latestReels[index].title,
+              );
+            return unchanged ? current : latestReels;
+          });
+          setFeedUnavailable(false);
+        }
+      } catch (error: unknown) {
+        if (!disposed) {
+          console.error("Unable to refresh the YouTube Shorts feed.", error);
+          setFeedUnavailable(true);
+        }
+      } finally {
+        isRefreshing = false;
+      }
+    };
+
+    void refreshReels();
+    const interval = window.setInterval(() => void refreshReels(), REELS_REFRESH_MS);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const handlePlayerReady = useCallback((id: string, player: YouTubePlayer) => {
     playersRef.current.set(id, player);
@@ -319,7 +398,7 @@ export default function EntertainmentSection() {
 
     reelsContainer.querySelectorAll(".reel-item").forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [reelsContainer]);
+  }, [reelsContainer, reels]);
 
   useEffect(() => {
     if (!hasStartedPlaybackRef.current) return;
@@ -334,9 +413,8 @@ export default function EntertainmentSection() {
         <div className="section-heading text-center">
           <h2 className="heading-primary">Tech Reels</h2>
           <p className="heading-secondary">
-            For watching reels, first subscribe to my YouTube channel. Then
-            enjoy this curated tech bundle from Linus Tech Tips while I build
-            my own Shorts library.
+            For watching reels, first subscribe to my YouTube channel. The
+            latest tech Shorts from Linus Tech Tips refresh here automatically.
           </p>
           <a
             className="youtube-channel-link"
@@ -347,15 +425,20 @@ export default function EntertainmentSection() {
             <FaYoutube aria-hidden="true" />
             Subscribe to my YouTube channel
           </a>
+          {feedUnavailable && (
+            <p className="reel-feed-notice" role="status">
+              Couldn&apos;t refresh the feed right now; keeping the last available reels.
+            </p>
+          )}
         </div>
 
         <div className="reels-container-wrapper">
           <div
             ref={setReelsContainer}
             className="reels-container"
-            aria-label="Curated technology videos"
+            aria-label="Latest technology Shorts"
           >
-            {TECH_REELS.map((reel) => (
+            {reels.map((reel) => (
               <YouTubeReel
                 key={reel.id}
                 reel={reel}
